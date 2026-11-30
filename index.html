@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monitor C_JSD</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap">
+<style>
+/* Layout: consola de monitoreo. Cabecera con reloj 24 h, fila de KPIs, carril de fases, tarjetas de tarea expandibles + bitácora lateral. */
+:root{
+  --bg:#eef2f6; --panel:#ffffff; --panel-2:#f5f8fb; --line:#d5dde6; --fg:#14212e; --muted:#5b6b7b;
+  --accent:#1c5fa8; --accent-soft:#e1ecf8;
+  --ok:#1f7a4d; --ok-soft:#dff2e8; --run:#a86400; --run-soft:#fbefd9; --bad:#b3261e; --bad-soft:#fbe3e1; --idle:#6a7887; --idle-soft:#e8edf2;
+  --f-display:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1720; --panel:#16212d; --panel-2:#1b2836; --line:#2a3a4b; --fg:#e4ebf2; --muted:#93a3b4;
+  --accent:#6aa8ec; --accent-soft:#1a3350;
+  --ok:#5cc890; --ok-soft:#173a2a; --run:#f0b453; --run-soft:#3a2c12; --bad:#f0857d; --bad-soft:#3d1c1a; --idle:#9aa8b6; --idle-soft:#223040;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1720; --panel:#16212d; --panel-2:#1b2836; --line:#2a3a4b; --fg:#e4ebf2; --muted:#93a3b4;
+  --accent:#6aa8ec; --accent-soft:#1a3350;
+  --ok:#5cc890; --ok-soft:#173a2a; --run:#f0b453; --run-soft:#3a2c12; --bad:#f0857d; --bad-soft:#3d1c1a; --idle:#9aa8b6; --idle-soft:#223040;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:18px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:.01em}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.label{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+
+/* Header */
+header.top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;border-bottom:2px solid var(--fg);padding-bottom:14px}
+header.top h1{font-size:clamp(26px,4vw,38px);line-height:1.05}
+header.top p{margin:4px 0 0;color:var(--muted);max-width:62ch}
+.clock{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.clockbox{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-width:170px}
+.clockbox .v{font-family:var(--f-mono);font-size:22px;font-weight:500;font-variant-numeric:tabular-nums}
+.clockbox.warn .v{color:var(--run)} .clockbox.over .v{color:var(--bad)}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:7px 12px;font-size:13px;font-weight:500}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--bad)}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:grid;gap:4px}
+.kpi .v{font-family:var(--f-mono);font-size:26px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi .s{font-size:12px;color:var(--muted)}
+.meter{height:6px;background:var(--idle-soft);border-radius:3px;overflow:hidden}
+.meter>i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.meter.ok>i{background:var(--ok)}
+
+/* Phase rail */
+.rail{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.ph{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px;text-align:left;display:grid;gap:6px}
+.ph .n{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.ph .t{font-weight:600;font-size:14px;line-height:1.25}
+.ph.done{border-color:var(--ok)} .ph.done .n{color:var(--ok)}
+.ph.cur{border-color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+
+/* Toolbar */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 12px;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.toolbar input[type=search]{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:7px 10px;min-width:0;width:220px;max-width:100%}
+
+/* Main grid */
+.main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.phase{display:grid;gap:8px;margin-bottom:18px}
+.phase-h{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:space-between;padding:4px 2px}
+.phase-h h2{font-size:22px}
+.phase-h .meta{font-size:13px;color:var(--muted)}
+.phase-h .meta b{color:var(--fg);font-weight:600}
+
+/* Task */
+.task{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--idle);border-radius:6px}
+.task[data-st="run"]{border-left-color:var(--run)} .task[data-st="done"]{border-left-color:var(--ok)} .task[data-st="block"]{border-left-color:var(--bad)}
+.task-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 14px;cursor:pointer}
+.task-h .id{font-family:var(--f-mono);font-size:12px;color:var(--muted);min-width:34px}
+.task-h .tt{font-weight:600;line-height:1.3}
+.task-h .sub{font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;margin-top:3px;align-items:center}
+.task-h .mini{width:90px}
+.right{display:flex;gap:8px;align-items:center}
+.pill{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.pill.idle{background:var(--idle-soft);color:var(--idle)} .pill.run{background:var(--run-soft);color:var(--run)}
+.pill.done{background:var(--ok-soft);color:var(--ok)} .pill.block{background:var(--bad-soft);color:var(--bad)}
+.caret{transition:transform .2s;color:var(--muted);font-size:12px}
+.task.open .caret{transform:rotate(90deg)}
+.task-b{border-top:1px solid var(--line);padding:14px;display:grid;gap:14px;background:var(--panel-2);border-radius:0 0 6px 0}
+.task-b p{margin:0;max-width:72ch}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row select{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:6px 8px}
+.subs{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.subs label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;padding:5px 6px;border-radius:4px;cursor:pointer}
+.subs label:hover{background:var(--panel)}
+.subs input{margin-top:3px;accent-color:var(--ok);width:16px;height:16px}
+.subs input:checked+span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.tip{border:1px dashed var(--line);border-radius:6px;padding:9px 12px;font-size:14px;background:var(--panel)}
+.tip b{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;color:var(--accent);margin-right:6px}
+.copy{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;font-family:var(--f-mono);font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-x:auto}
+.copy .btn{position:absolute;top:8px;right:8px;font-family:var(--f-body);font-size:12px;padding:4px 9px}
+.copy pre{margin:0;white-space:pre-wrap;padding-right:70px}
+textarea.notes{width:100%;min-height:80px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:9px 11px;resize:vertical;line-height:1.45}
+.stamps{font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.qa{display:grid;gap:6px}
+.qa details{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+.qa summary{cursor:pointer;font-weight:500}
+.qa details p{margin-top:6px;font-size:14px;color:var(--muted)}
+table.ext{border-collapse:collapse;width:100%;font-size:14px;background:var(--panel)}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table.ext th,table.ext td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+table.ext th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+table.ext tr:last-child td{border-bottom:0}
+
+/* Side */
+aside{display:grid;gap:14px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px)}
+@media (max-width:900px){aside{position:static}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:grid;gap:8px}
+.box h3{font-size:16px}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:320px;overflow:auto;font-size:13px}
+.log li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+.log .ts{font-family:var(--f-mono);font-size:11px;color:var(--muted);padding-top:2px}
+.empty{color:var(--muted);font-size:13px}
+.next{font-size:14px}
+.next b{display:block}
+.io textarea{width:100%;min-height:90px;font-family:var(--f-mono);font-size:11px;background:var(--panel-2);border:1px solid var(--line);border-radius:5px;padding:7px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+.confirm{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px}
+footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:520px){.task-h .mini{display:none}.clockbox{min-width:0;flex:1}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="label">Certificación SAP · Joule Studio Developer</div>
+      <h1>Monitor C_JSD</h1>
+      <p>Seguimiento paso a paso de la guía: dos soluciones construidas y desplegadas en el practice system, y el roleplay en inglés (24 preguntas, 60 min, aprobación 60%).</p>
+    </div>
+    <div class="clock">
+      <div class="clockbox" id="clk24"><div class="label">Ventana practice system</div><div class="v" id="clk24v">24:00:00</div></div>
+      <div class="clockbox" id="clkEx"><div class="label">Examen (2 h)</div><div class="v" id="clkExv">2:00:00</div></div>
+      <div class="row" id="clkBtns"></div>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpis" aria-label="Indicadores"></section>
+  <nav class="rail" id="rail" aria-label="Fases"></nav>
+
+  <div class="toolbar">
+    <div class="chips" id="filters" role="group" aria-label="Filtrar por estado"></div>
+    <div class="row">
+      <input type="search" id="q" placeholder="Buscar tarea, paso o nota…" aria-label="Buscar">
+      <button class="btn ghost" id="expandAll" type="button">Expandir todo</button>
+      <button class="btn ghost" id="theme" type="button" aria-label="Cambiar tema">Tema</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div id="phases"></div>
+    <aside>
+      <div class="box"><h3>Siguiente acción</h3><div class="next" id="next"></div></div>
+      <div class="box"><h3>Bitácora</h3><ul class="log" id="log"></ul></div>
+      <div class="box io">
+        <h3>Respaldo del progreso</h3>
+        <p class="empty" style="margin:0">El progreso se guarda en este navegador. Para pasarlo a otro equipo, copia el respaldo aquí y pégalo allá.</p>
+        <textarea id="ioText" aria-label="Respaldo en JSON" placeholder="Pega aquí un respaldo para importarlo"></textarea>
+        <div class="row">
+          <button class="btn" id="exp" type="button">Copiar respaldo</button>
+          <button class="btn" id="imp" type="button">Importar</button>
+          <span id="resetZone"><button class="btn danger" id="reset" type="button">Reiniciar</button></span>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <footer>Basado en la “Guía paso a paso — Certificación SAP C_JSD”. Si las pantallas del practice system difieren, manda la guía de ejercicios del propio sistema.</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const PHASES=[
+{id:"F0",t:"Antes de empezar",when:"1–2 días antes",tasks:[
+ {id:"0.1",t:"Chequeo técnico del equipo",time:"20 min",d:"El examen no se puede pausar para resolver problemas técnicos. Haz estas pruebas uno o dos días antes.",
+  sub:["Micrófono funcionando, volumen de entrada ≥ 70% y permiso de micrófono en el navegador (sin micrófono el examen no parte)","learning.sap.com y yoodli.com cargan desde la red que usarás (sin VPN ni firewall corporativo)","Internet ≥ 5 Mbps de bajada (ideal 10), latencia < 100 ms, idealmente por cable","Navegador con zoom 100%, pop-ups desbloqueados, cookies y JavaScript activos, notificaciones habilitadas","Teams, Zoom y otras apps que usen cámara o micrófono cerradas"],
+  tip:"Como un chequeo de conectividad SM59 antes del go-live: si la RFC falla en vivo, ya es tarde."},
+ {id:"0.2",t:"Entender las reglas del intento",time:"10 min",d:"Reglas que, si se rompen, cuestan el intento.",
+  sub:["Al entrar al practice system tengo 24 horas para construir y rendir","Practice system y examen son pasos distintos: primero construyo, después presiono Start Certification Exam","El roleplay es en inglés; dentro de las 2 h puedo reintentar el roleplay","Al final entrego con Submit & Exit","No cerrar la pestaña del examen: se pierde el intento"]},
+ {id:"0.3",t:"Reservar un bloque de 5 a 6 horas seguidas",time:"—",d:"Entra al practice system solo cuando tengas el bloque libre.",
+  sub:["Bloque de 5–6 h agendado en el calendario","Horario de baja demanda elegido (noche en Chile o temprano en la mañana)"]}
+]},
+{id:"F1",t:"Entrar al practice system",when:"Paso 1",tasks:[
+ {id:"1.1",t:"Abrir Hands-on Practice for Joule Studio Developer",time:"10 min",d:"Desde el Learning Journey Developing with Joule Studio.",
+  sub:["Abrir el Learning Journey Developing with Joule Studio","Abrir la tarjeta Hands-on Practice for Joule Studio Developer","Si aparece “at capacity”, reintentar más tarde (no hay asiento libre)","Al entrar: iniciar el reloj de 24 h en este monitor"],
+  tip:"El reloj de 24 h corre desde que entras, igual que un job programado con ventana fija: márcalo arriba con “Iniciar 24 h”."},
+ {id:"1.2",t:"Seguir la guía de ejercicios del sistema",time:"—",d:"La guía del propio sistema manda sobre esta guía si las pantallas difieren. Anota las diferencias en notas.",
+  sub:["Abrir la guía de ejercicios del practice system","Comparar nombres de agentes e intents con los de esta guía","Anotar diferencias en las notas de esta tarea"]},
+ {id:"1.3",t:"Plan de las 24 horas",time:"—",d:"Bloques sugeridos.",
+  sub:["Construir el Customer Billing Review Agent (1,5–2 h) · Paso 2","Extender el Financial Closing Assistant (1–1,5 h) · Paso 3","Ensayar en voz alta, en inglés (1 h) · Paso 4 y Parte 2","Rendir el roleplay (hasta 1 h, 2 h de margen) · Paso 4"]}
+]},
+{id:"F2",t:"Customer Billing Review Agent",when:"Paso 2 · 8 preguntas · 1,5–2 h",tasks:[
+ {id:"2.1",t:"Crear el agente y la Solution",time:"5 min",d:"Agente creado desde cero. Ciclo: Intent → PRD → Specification → Code → Testing → Deployment.",
+  sub:["En el inicio de Joule Studio, elegir el tile Agent → Create","Elegir o crear una Solution (agrupa los assets)","Nombrarla: Customer Billing Review Agent"],
+  tip:"La Solution es como un paquete de desarrollo / orden de transporte: agrupa todos los objetos del agente."},
+ {id:"2.2",t:"Escribir el Intent Statement",time:"10 min",d:"Si el ejercicio trae uno, úsalo. Si no, parte de este:",
+  copy:"Create an agent that reviews customer billing documents before they are released. The agent should check billing data against the sales order and pricing, detect anomalies such as missing items, wrong prices, duplicate invoices or incorrect quantities, classify each issue by severity, and recommend whether to release, correct or block the billing document, explaining the reason to the billing specialist.",
+  sub:["Intent pegado (o el del ejercicio)","Revisado: menciona datos SAP (sales order, pricing), anomalías, severidad y recomendación"]},
+ {id:"2.3",t:"Decidir Quick Create o Iterative Track",time:"5 min",d:"Anota cuál usaste y por qué: lo preguntan.",
+  choice:{k:"track",opts:["Quick Create","Iterative Track"]},
+  sub:["Track elegido","Motivo anotado en notas (en inglés)"],
+  tip:"Quick Create si el requisito está claro; Iterative si quieres responder preguntas de clarificación, como un blueprint con el usuario."},
+ {id:"2.4",t:"Revisar el PRD",time:"15 min",d:"Ajusta lo que no calce con el intent.",
+  sub:["Problema de negocio","Usuarios objetivo (billing specialist)","Requisitos funcionales","Métricas de éxito","Ajustes aplicados"]},
+ {id:"2.5",t:"Revisar la especificación técnica",time:"15 min",d:"Lo que explicarás como arquitectura.",
+  sub:["Arquitectura","Herramientas","Puntos de integración (MCP)","Restricciones"],
+  tip:"MCP ≈ llamar una BAPI o RFC: así el agente lee sales order y pricing reales."},
+ {id:"2.6",t:"Revisar artefactos en el File Explorer",time:"10 min",d:"Ten claro qué hay en cada archivo.",
+  sub:["solution.yaml","Especificaciones","Assets","System prompt / LLM (si el ejercicio lo muestra)"]},
+ {id:"2.7",t:"Testing",time:"15 min",d:"Ejecuta las pruebas y anota resultados y cobertura en notas.",
+  sub:["Pruebas ejecutadas","Caso normal probado (factura correcta → release)","Caso con anomalía probado (p. ej. precio erróneo o duplicado → block/correct)","Resultados y cobertura anotados"]},
+ {id:"2.8",t:"Deploy",time:"5 min",d:"Manage → Deploy.",
+  sub:["Cambiar a Manage → Deploy","Estado confirmado como desplegado"]},
+ {id:"2.9",t:"Probar en lenguaje natural",time:"10 min",d:"Si es posible, desde Joule Work o el panel de prueba.",
+  sub:["Pregunta de prueba enviada","Respuesta coherente con severidad y recomendación"]},
+ {id:"2.10",t:"Ficha del agente (inglés, 6 líneas)",time:"10 min",d:"Escribe cada línea en notas. Es tu guion para la Parte 1a.",
+  sub:["What problem it solves","How I built it","Tools / MCP it uses","How it is grounded in SAP context","How I tested it","How it is deployed and governed"]}
+]},
+{id:"F3",t:"Extensión Financial Closing Assistant",when:"Paso 3 · 8 preguntas · 1–1,5 h",tasks:[
+ {id:"3.1",t:"Crear la extensión",time:"5 min",d:"El agente original no se modifica (clean core): la extensión es un artefacto aparte.",
+  sub:["En el inicio de Joule Studio, elegir Extension → Create"],
+  tip:"Clean core: como una ampliación con BAdI en vez de modificar el estándar."},
+ {id:"3.2",t:"Seleccionar el agente en el Agent Catalog",time:"5 min",d:"",
+  sub:["Presionar el botón junto al campo Agent (abre el Agent Catalog)","Buscar Financial Closing Assistant (o el que indique el ejercicio)","Revisar descripción y puntos de extensión soportados","Presionar Select Agent"]},
+ {id:"3.3",t:"Nombre e Intent Statement",time:"10 min",d:"Usa el del ejercicio; si no trae uno, por ejemplo:",
+  copy:"Extend the standard Financial Closing Assistant to add our company's closing rules: before the period close, flag open items above a materiality threshold and missing accruals, and after the assistant runs, send a summary of blocking issues to the controller. Preserve the assistant's standard functionality.",
+  sub:["Extensión nombrada","Intent pegado (o el del ejercicio)"]},
+ {id:"3.4",t:"Quick Create → Create",time:"5 min",d:"Activa Quick Create si el requisito es claro.",sub:["Quick Create activado","Create presionado"]},
+ {id:"3.5",t:"Revisar el PRD",time:"10 min",d:"Confirma que preserva la funcionalidad estándar.",sub:["PRD revisado","Confirmado: preserva la funcionalidad estándar"]},
+ {id:"3.6",t:"Revisar el File Explorer",time:"10 min",d:"",sub:["solution.yaml","Asset de extensión","Hooks o tools generados"],
+  tip:"Pre-hook ≈ user exit antes del proceso (validar materialidad y accruals); post-hook ≈ BAdI después (enviar resumen al controller, p. ej. con un workflow n8n ≈ SAP Workflow)."},
+ {id:"3.7",t:"Deploy",time:"5 min",d:"Manage → Deploy.",sub:["Cambiar a Manage → Deploy","Estado verificado"]},
+ {id:"3.8",t:"Probar desde Joule Work",time:"10 min",d:"Invoca el asistente estándar: la extensión se activa ahí.",sub:["Asistente estándar invocado","Extensión activada y comportamiento verificado"]},
+ {id:"3.9",t:"Punto de extensión usado y por qué",time:"5 min",d:"Marca los que usaste y anota el porqué en notas.",ext:true,
+  sub:["Instructions: reglas de negocio, contexto y guardrails","Tools (MCP): conectar sistemas o datos externos","Hooks (pre/post): lógica antes o después, p. ej. workflow n8n"]},
+ {id:"3.10",t:"Ficha de la extensión (inglés, 6 líneas)",time:"10 min",d:"Tu guion para la Parte 1b.",
+  sub:["What problem it solves","How I built it","Tools / hooks / MCP it uses","How it is grounded in SAP context","How I tested it","How it is deployed and governed"]}
+]},
+{id:"F4",t:"Ensayo en voz alta, en inglés",when:"1 h",tasks:[
+ {id:"4.1",t:"Contar el hilo del Billing Review Agent",time:"15 min",d:"Siempre el mismo hilo, mostrando en pantalla lo que mencionas.",
+  sub:["Business problem","Intent","PRD","Specification","Artifacts","Testing","Deploy","Governance"]},
+ {id:"4.2",t:"Contar el hilo de la extensión",time:"15 min",d:"Mismo hilo, más el punto de extensión y clean core.",
+  sub:["Business problem","Intent","PRD (preserva estándar)","Specification","Artifacts (hooks/tools)","Testing en Joule Work","Deploy","Governance"]},
+ {id:"4.3",t:"Parte 2: respuestas modelo",time:"30 min",d:"SAP AI Beyond the Build. Abre cada pregunta, dila en voz alta y márcala.",qa:true,
+  sub:["What is the role of SAP AI Agent Hub?","What is the difference between MCP and A2A?","Why does SAP prefer A2A for third-party interoperability?","How do you integrate a pro-code agent built outside SAP?","How do you design a multi-agent workflow with human oversight?","Why govern before scaling agents?","How are agent identities managed?","What makes SAP agents different from generic AI?"]}
+]},
+{id:"F5",t:"Rendir el roleplay",when:"Paso 4 · hasta 1 h",tasks:[
+ {id:"5.1",t:"Dejar pestañas abiertas",time:"5 min",d:"Antes de presionar Start, para cada solución.",
+  sub:["Billing: PRD","Billing: especificación","Billing: File Explorer","Billing: resultados de testing","Billing: vista Manage","Extensión: PRD","Extensión: especificación","Extensión: File Explorer","Extensión: resultados de testing","Extensión: vista Manage"]},
+ {id:"5.2",t:"Iniciar el examen",time:"2 min",d:"",sub:["Aceptar los términos","Activar las alertas de tiempo","Presionar Start Certification Exam","Elegir Roleplay with AI guidance","Iniciar el reloj de examen en este monitor"]},
+ {id:"5.3",t:"Parte 1a: Customer Billing Review Agent",time:"8 preguntas",d:"Compartiendo pantalla en Joule Studio. Respuestas cortas y concretas.",sub:["Pantalla compartida cuando el avatar lo pidió","Hilo completo: problema → intent → PRD → spec → artefactos → testing → deploy → gobernanza"]},
+ {id:"5.4",t:"Parte 1b: extensión del Financial Closing Assistant",time:"8 preguntas",d:"Compartiendo pantalla.",sub:["Pantalla compartida","Expliqué punto de extensión y clean core"]},
+ {id:"5.5",t:"Parte 2: SAP AI Beyond the Build",time:"8 preguntas",d:"Arquitectura, AI Agent Hub, MCP/A2A, multi-agente con supervisión humana.",sub:["Respondidas las 8 preguntas"]},
+ {id:"5.6",t:"Reintentar si salió mal",time:"opcional",d:"Si un intento sale mal y queda tiempo dentro de las 2 h.",sub:["Evaluado si conviene reintentar"]},
+ {id:"5.7",t:"Submit & Exit",time:"—",d:"Antes de que venza el reloj. No cierres la pestaña antes.",sub:["Submit & Exit presionado"]}
+]}
+];
+const QA=[
+["What is the role of SAP AI Agent Hub?","It is the governance pillar of the SAP Business AI Platform: a vendor-agnostic command center to discover, register, verify, monitor and decommission agents, LLMs and MCP servers, SAP and non-SAP. Each agent gets a fact sheet with owner, capabilities and governance status; unverified agents stay pending."],
+["What is the difference between MCP and A2A?","MCP connects one agent to tools and data. A2A connects agents with other agents so they can collaborate and delegate. Joule uses A2A to talk to external agents, and agents use MCP to consume tools."],
+["Why does SAP prefer A2A for third-party interoperability?","External agents interact through governed agent interfaces instead of calling SAP tools directly, which preserves security, authorization and auditability."],
+["How do you integrate a pro-code agent built outside SAP?","With Bring Your Own Agent: the agent exposes an A2A server endpoint and a Joule Scenario is configured to call it."],
+["How do you design a multi-agent workflow with human oversight?","An orchestrator coordinates specialized agents. Agents analyze and recommend; critical actions such as postings or payments need human approval. Oversight scales with the risk tier, and every step is traceable."],
+["Why govern before scaling agents?","Without central governance you get shadow agents with no owner and inconsistent compliance. Identity, least-privilege access, risk-based production approval and monitoring let you move from pilots to production safely."],
+["How are agent identities managed?","SAP Cloud Identity Services manages agent identities alongside human ones, so agents get least-privilege access."],
+["What makes SAP agents different from generic AI?","They are grounded in business context: LeanIX for architecture, Signavio for processes, the Knowledge Graph and domain models for business objects. Decisions can be validated against real business facts."]
+];
+const EXT=[["Instructions","Reglas de negocio, contexto y guardrails","Customizing / parámetros"],["Tools (MCP)","Conectar sistemas o datos externos","Llamar una BAPI o RFC"],["Hooks (pre/post)","Lógica antes o después de ejecutar, p. ej. un workflow n8n","User exit / BAdI"]];
+const ST={idle:"Pendiente",run:"En curso",done:"Hecho",block:"Bloqueado"};
+const KEY="cjsd-monitor-v1";
+const ALL=PHASES.flatMap(p=>p.tasks.map(t=>({...t,ph:p})));
+let S=load(); let filter="all", query="", openSet=new Set();
+function blank(){return {tasks:{},log:[],start24:null,startEx:null}}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);return Object.assign(blank(),o)}}catch(e){}return blank()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function T(id){return S.tasks[id]||(S.tasks[id]={st:"idle",subs:[],notes:"",choice:"",started:null,ended:null})}
+function now(){return new Date().toISOString()}
+function fmt(iso){if(!iso)return"—";const d=new Date(iso);return d.toLocaleString("es-CL",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}
+function log(msg){S.log.unshift({ts:now(),msg});S.log=S.log.slice(0,60)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function subDone(t){const x=T(t.id);return t.sub.filter((_,i)=>x.subs[i]).length}
+function pct(a,b){return b?Math.round(a*100/b):0}
+function setSt(t,st,quiet){const x=T(t.id);if(x.st===st)return;x.st=st;if(st==="run"&&!x.started)x.started=now();if(st==="done"){x.ended=now();if(!x.started)x.started=x.ended}else x.ended=null;if(!quiet)log(`${t.id} ${t.t} → ${ST[st]}`)}
+function toast(m){const e=document.getElementById("toast");e.textContent=m;e.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove("on"),1800)}
+
+function renderKpis(){
+  const tot=ALL.length, done=ALL.filter(t=>T(t.id).st==="done").length, run=ALL.filter(t=>T(t.id).st==="run").length, blk=ALL.filter(t=>T(t.id).st==="block").length;
+  const sTot=ALL.reduce((a,t)=>a+t.sub.length,0), sDone=ALL.reduce((a,t)=>a+subDone(t),0);
+  const p=pct(sDone,sTot);
+  const build=ALL.filter(t=>t.ph.id==="F2"||t.ph.id==="F3"); const bS=build.reduce((a,t)=>a+t.sub.length,0), bD=build.reduce((a,t)=>a+subDone(t),0);
+  document.getElementById("kpis").innerHTML=`
+  <div class="kpi"><span class="label">Avance global</span><span class="v">${p}%</span><div class="meter ${p===100?"ok":""}"><i style="width:${p}%"></i></div><span class="s">${sDone} de ${sTot} pasos</span></div>
+  <div class="kpi"><span class="label">Tareas hechas</span><span class="v">${done}<span class="s"> / ${tot}</span></span><span class="s">${run} en curso</span></div>
+  <div class="kpi"><span class="label">Agentes construidos</span><span class="v">${pct(bD,bS)}%</span><div class="meter"><i style="width:${pct(bD,bS)}%"></i></div><span class="s">Pasos 2 y 3 (16 preguntas)</span></div>
+  <div class="kpi"><span class="label">Bloqueadas</span><span class="v" style="color:${blk?"var(--bad)":"inherit"}">${blk}</span><span class="s">${blk?"Revisa las notas":"Sin bloqueos"}</span></div>
+  <div class="kpi"><span class="label">Respuestas Parte 2</span><span class="v">${subDone(ALL.find(t=>t.id==="4.3"))}<span class="s"> / 8</span></span><span class="s">ensayadas en voz alta</span></div>`;
+}
+function phaseStats(p){const s=p.tasks.reduce((a,t)=>a+t.sub.length,0),d=p.tasks.reduce((a,t)=>a+subDone(t),0);return{s,d,p:pct(d,s),done:p.tasks.filter(t=>T(t.id).st==="done").length}}
+function renderRail(){
+  let curSet=false;
+  document.getElementById("rail").innerHTML=PHASES.map((p,i)=>{const st=phaseStats(p);let cls=st.p===100?"done":"";if(!cls&&!curSet){cls="cur";curSet=true}
+    return `<button class="ph ${cls}" type="button" data-go="${p.id}"><span class="n">${p.id} · ${st.p}%</span><span class="t">${esc(p.t)}</span><div class="meter ${st.p===100?"ok":""}"><i style="width:${st.p}%"></i></div></button>`}).join("");
+}
+function match(t){const x=T(t.id);if(filter!=="all"&&x.st!==filter)return false;if(!query)return true;const hay=(t.id+" "+t.t+" "+t.d+" "+t.sub.join(" ")+" "+(x.notes||"")+" "+(t.copy||"")).toLowerCase();return hay.includes(query)}
+function taskBody(t){const x=T(t.id);let h="";
+  h+=`<div class="row"><label class="label" for="st-${t.id}">Estado</label><select id="st-${t.id}" data-st="${t.id}">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${x.st===k?"selected":""}>${v}</option>`).join("")}</select>
+     ${t.choice?`<label class="label" for="ch-${t.id}">Elegido</label><select id="ch-${t.id}" data-ch="${t.id}"><option value="">—</option>${t.choice.opts.map(o=>`<option ${x.choice===o?"selected":""}>${o}</option>`).join("")}</select>`:""}
+     <span class="stamps"><span>Inicio: <span class="mono">${fmt(x.started)}</span></span><span>Fin: <span class="mono">${fmt(x.ended)}</span></span></span></div>`;
+  if(t.d)h+=`<p>${esc(t.d)}</p>`;
+  if(t.copy)h+=`<div class="copy"><button class="btn" type="button" data-copy="${t.id}">Copiar</button><pre>${esc(t.copy)}</pre></div>`;
+  if(t.ext)h+=`<div class="tblwrap"><table class="ext"><thead><tr><th>Punto</th><th>Para qué sirve</th><th>Analogía ABAP</th></tr></thead><tbody>${EXT.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</tbody></table></div>`;
+  h+=`<ul class="subs">${t.sub.map((s,i)=>`<li><label><input type="checkbox" data-sub="${t.id}" data-i="${i}" ${x.subs[i]?"checked":""}><span>${esc(s)}</span></label></li>`).join("")}</ul>`;
+  if(t.qa)h+=`<div class="qa">${QA.map((q,i)=>`<details><summary>${i+1}. ${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join("")}</div>`;
+  if(t.tip)h+=`<div class="tip"><b>ABAP</b>${esc(t.tip)}</div>`;
+  h+=`<div><label class="label" for="nt-${t.id}">Notas</label><textarea class="notes" id="nt-${t.id}" data-notes="${t.id}" placeholder="Resultados, decisiones, diferencias con el sistema, respuestas en inglés…">${esc(x.notes||"")}</textarea></div>`;
+  return h}
+function renderPhases(){
+  const out=PHASES.map(p=>{const ts=p.tasks.filter(match);if(!ts.length)return"";const st=phaseStats(p);
+    return `<section class="phase" id="${p.id}"><div class="phase-h"><h2>${esc(p.t)}</h2><span class="meta">${esc(p.when)} · <b>${st.done}/${p.tasks.length}</b> tareas · <b>${st.p}%</b></span></div>
+    ${ts.map(t=>{const x=T(t.id),d=subDone(t),pp=pct(d,t.sub.length),open=openSet.has(t.id);
+      return `<article class="task ${open?"open":""}" data-st="${x.st}" id="t-${t.id}">
+        <div class="task-h" data-toggle="${t.id}" role="button" tabindex="0" aria-expanded="${open}">
+          <span class="id">${t.id}</span>
+          <div><div class="tt">${esc(t.t)}</div><div class="sub"><span class="mono">${d}/${t.sub.length} pasos</span><span>${esc(t.time)}</span>${x.notes?"<span>· con notas</span>":""}</div></div>
+          <div class="right"><div class="meter mini ${pp===100?"ok":""}"><i style="width:${pp}%"></i></div><span class="pill ${x.st}">${ST[x.st]}</span><span class="caret" aria-hidden="true">▶</span></div>
+        </div>${open?`<div class="task-b">${taskBody(t)}</div>`:""}</article>`}).join("")}</section>`}).join("");
+  document.getElementById("phases").innerHTML=out||`<p class="empty">Ninguna tarea coincide con el filtro.</p>`;
+}
+function renderSide(){
+  const nx=ALL.find(t=>T(t.id).st==="block")||ALL.find(t=>T(t.id).st==="run")||ALL.find(t=>T(t.id).st!=="done");
+  document.getElementById("next").innerHTML=nx?(()=>{const x=T(nx.id);const i=nx.sub.findIndex((_,k)=>!x.subs[k]);return `<b>${nx.id} · ${esc(nx.t)}</b><span class="empty">${i>=0?esc(nx.sub[i]):"Marca la tarea como hecha"}</span><div style="margin-top:8px"><button class="btn" type="button" data-jump="${nx.id}">Ir a la tarea</button></div>`})():`<b>Todo listo.</b><span class="empty">Las dos soluciones y el roleplay están completos.</span>`;
+  document.getElementById("log").innerHTML=S.log.length?S.log.slice(0,30).map(l=>`<li><span class="ts">${fmt(l.ts)}</span><span>${esc(l.msg)}</span></li>`).join(""):`<li class="empty">Aún no hay actividad. Marca un paso para empezar.</li>`;
+}
+function renderFilters(){const opts=[["all","Todas"],["idle","Pendientes"],["run","En curso"],["done","Hechas"],["block","Bloqueadas"]];
+  document.getElementById("filters").innerHTML=opts.map(([k,v])=>{const n=k==="all"?ALL.length:ALL.filter(t=>T(t.id).st===k).length;return `<button class="chip" type="button" data-f="${k}" aria-pressed="${filter===k}">${v} <span class="mono">${n}</span></button>`}).join("")}
+function renderClockBtns(){document.getElementById("clkBtns").innerHTML=
+  (S.start24?`<button class="btn" type="button" data-clk="stop24">Detener 24 h</button>`:`<button class="btn primary" type="button" data-clk="start24">Iniciar 24 h</button>`)+
+  (S.startEx?`<button class="btn" type="button" data-clk="stopEx">Detener examen</button>`:`<button class="btn" type="button" data-clk="startEx">Iniciar examen</button>`)}
+function hms(ms){const neg=ms<0;ms=Math.abs(ms);const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000);return (neg?"-":"")+h+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")}
+function tick(){const n=Date.now();
+  const a=document.getElementById("clk24"),av=document.getElementById("clk24v");
+  if(S.start24){const r=new Date(S.start24).getTime()+864e5-n;av.textContent=hms(r);a.className="clockbox"+(r<0?" over":r<3*36e5?" warn":"")}else{av.textContent="24:00:00";a.className="clockbox"}
+  const b=document.getElementById("clkEx"),bv=document.getElementById("clkExv");
+  if(S.startEx){const r=new Date(S.startEx).getTime()+72e5-n;bv.textContent=hms(r);b.className="clockbox"+(r<0?" over":r<15*6e4?" warn":"")}else{bv.textContent="2:00:00";b.className="clockbox"}}
+function renderAll(){renderKpis();renderRail();renderFilters();renderPhases();renderSide();renderClockBtns();tick()}
+function refreshLight(){renderKpis();renderRail();renderFilters();renderSide()}
+function rerenderTask(id){openSet.add(id);renderPhases();refreshLight()}
+
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-toggle],[data-f],[data-go],[data-copy],[data-clk],[data-jump]");if(!el)return;
+  if(el.dataset.toggle){const id=el.dataset.toggle;openSet.has(id)?openSet.delete(id):openSet.add(id);renderPhases();return}
+  if(el.dataset.f){filter=el.dataset.f;renderFilters();renderPhases();return}
+  if(el.dataset.go){document.getElementById(el.dataset.go)?.scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(el.dataset.jump){const id=el.dataset.jump;filter="all";query="";document.getElementById("q").value="";openSet.add(id);renderAll();document.getElementById("t-"+id)?.scrollIntoView({behavior:"smooth",block:"center"});return}
+  if(el.dataset.copy){const t=ALL.find(x=>x.id===el.dataset.copy);const txt=t.copy;
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast("Intent copiado")).catch(()=>{const r=document.createRange();r.selectNodeContents(el.nextElementSibling);const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Texto seleccionado: cópialo con Ctrl+C")});return}
+  if(el.dataset.clk){const k=el.dataset.clk;
+    if(k==="start24"){S.start24=now();log("Reloj de 24 h iniciado (entrada al practice system)")}
+    if(k==="stop24"){S.start24=null;log("Reloj de 24 h detenido")}
+    if(k==="startEx"){S.startEx=now();log("Reloj de examen iniciado")}
+    if(k==="stopEx"){S.startEx=null;log("Reloj de examen detenido")}
+    save();renderClockBtns();renderSide();tick()}
+});
+document.addEventListener("keydown",e=>{const el=e.target.closest("[data-toggle]");if(el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();el.click()}});
+document.addEventListener("change",e=>{const el=e.target;
+  if(el.dataset.sub){const t=ALL.find(x=>x.id===el.dataset.sub),x=T(t.id),i=+el.dataset.i;x.subs[i]=el.checked;
+    log(`${t.id} ${el.checked?"✓":"✗"} ${t.sub[i]}`);
+    const d=subDone(t);if(d===t.sub.length&&x.st!=="done")setSt(t,"done");else if(d>0&&d<t.sub.length&&(x.st==="idle"||x.st==="done"))setSt(t,"run");else if(d===0&&x.st==="done")setSt(t,"idle");
+    save();rerenderTask(t.id);return}
+  if(el.dataset.st){const t=ALL.find(x=>x.id===el.dataset.st);setSt(t,el.value);save();rerenderTask(t.id);return}
+  if(el.dataset.ch){const t=ALL.find(x=>x.id===el.dataset.ch);T(t.id).choice=el.value;log(`${t.id} eligió ${el.value||"—"}`);save();refreshLight();return}
+});
+let ntTimer;document.addEventListener("input",e=>{const el=e.target;
+  if(el.dataset.notes){T(el.dataset.notes).notes=el.value;clearTimeout(ntTimer);ntTimer=setTimeout(()=>{save()},300);return}
+  if(el.id==="q"){query=el.value.trim().toLowerCase();renderPhases()}});
+document.addEventListener("focusout",e=>{if(e.target.dataset&&e.target.dataset.notes){save();renderKpis();renderSide()}});
+document.getElementById("expandAll").addEventListener("click",e=>{const all=ALL.every(t=>openSet.has(t.id));if(all){openSet.clear();e.target.textContent="Expandir todo"}else{ALL.forEach(t=>openSet.add(t.id));e.target.textContent="Contraer todo"}renderPhases()});
+document.getElementById("theme").addEventListener("click",()=>{const r=document.documentElement;const cur=r.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");r.dataset.theme=cur==="dark"?"light":"dark";try{localStorage.setItem(KEY+"-theme",r.dataset.theme)}catch(e){}});
+try{const th=localStorage.getItem(KEY+"-theme");if(th)document.documentElement.dataset.theme=th}catch(e){}
+document.getElementById("exp").addEventListener("click",()=>{const ta=document.getElementById("ioText");ta.value=JSON.stringify(S);ta.select();
+  (navigator.clipboard?navigator.clipboard.writeText(ta.value):Promise.reject()).then(()=>toast("Respaldo copiado")).catch(()=>toast("Respaldo seleccionado: cópialo con Ctrl+C"))});
+document.getElementById("imp").addEventListener("click",()=>{const v=document.getElementById("ioText").value.trim();if(!v){toast("Pega primero un respaldo");return}
+  try{const o=JSON.parse(v);if(!o||typeof o.tasks!=="object")throw 0;S=Object.assign(blank(),o);log("Respaldo importado");save();renderAll();toast("Progreso importado")}catch(e){toast("El texto no es un respaldo válido de este monitor")}});
+function resetUI(){const z=document.getElementById("resetZone");z.innerHTML=`<button class="btn danger" id="reset" type="button">Reiniciar</button>`;document.getElementById("reset").onclick=()=>{z.innerHTML=`<span class="confirm">¿Borrar todo el progreso? <button class="btn danger" type="button" id="rsY">Sí, borrar</button><button class="btn" type="button" id="rsN">Cancelar</button></span>`;
+  document.getElementById("rsY").onclick=()=>{S=blank();openSet.clear();save();renderAll();resetUI();toast("Progreso reiniciado")};document.getElementById("rsN").onclick=resetUI}}
+resetUI();
+renderAll();setInterval(tick,1000);
+</script>
+</body>
+</html>

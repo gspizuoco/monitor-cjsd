@@ -243,7 +243,7 @@ table.tbl{width:100%;border-collapse:separate;border-spacing:0}
 .kc{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--sh-1);padding:10px;display:grid;gap:6px;cursor:grab}
 .kc.dragging{opacity:.5}
 .kc .k1{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
-.kc .kt{background:none;border:0;padding:0;text-align:left;font-weight:500;font-size:14px;color:var(--ink)}
+.kc .kt{line-height:1.35;background:none;border:0;padding:0;text-align:left;font-weight:500;font-size:14px;color:var(--ink)}
 .kc .kt:hover{color:var(--brand-text);text-decoration:underline}
 .kc select{height:28px;font-size:12px}
 .kc .na{font-size:12px;color:var(--na-ink);font-weight:500}
@@ -408,6 +408,126 @@ table.plan{width:100%;border-collapse:collapse;font-size:13px}
   .sheetmenu button{display:flex;gap:12px;align-items:center;height:44px;background:none;border:0;border-radius:8px;padding:0 8px;font-size:15px;text-align:left}
   .sheetmenu button:hover{background:var(--surface-2)}
 }
+
+/* ===== Polish pass ===== */
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+::selection{background:var(--brand-soft);color:var(--ink)}
+*{scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+.side{scrollbar-color:var(--side-2) transparent}
+svg.si{width:14px;height:14px;flex:none}
+.pill{gap:6px;padding:0 10px 0 7px;height:24px}
+.btn:active:not([disabled]){transform:translateY(1px)}
+.btn.primary{box-shadow:0 1px 2px rgba(10,110,209,.25)}
+select{appearance:none;-webkit-appearance:none;padding-right:30px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%2364748B' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:16px;cursor:pointer}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:18px;height:18px;border:1.5px solid var(--line-strong);border-radius:5px;background:var(--surface);display:grid;place-items:center;cursor:pointer;transition:background var(--t),border-color var(--t)}
+input[type=checkbox]::after{content:"";width:10px;height:6px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px) scale(0);transition:transform var(--t)}
+input[type=checkbox]:checked{background:var(--ok);border-color:var(--ok)}
+input[type=checkbox]:checked::after{transform:rotate(-45deg) translate(1px,-1px) scale(1)}
+input[type=checkbox]:hover:not(:disabled){border-color:var(--ok)}
+input[type=checkbox]:disabled{opacity:.5;cursor:not-allowed}
+.subs label{grid-template-columns:18px minmax(0,1fr);align-items:center}
+.subs input{margin-top:0}
+.card{transition:box-shadow var(--t),border-color var(--t)}
+/* topbar */
+.topbar{backdrop-filter:saturate(1.4) blur(8px);background:color-mix(in srgb,var(--surface) 88%,transparent)}
+.ttlwrap{margin-right:auto;min-width:0;display:grid;line-height:1.2}
+.ttlwrap h1{margin:0}
+.ttlwrap small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* sidebar groups */
+.ngrp{display:block;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--side-muted);padding:14px 12px 4px}
+.ngrp:first-child{padding-top:4px}
+.nav button svg.i{opacity:.85}
+.nav button[aria-current="page"] svg.i{opacity:1;color:#7CC0FF}
+.nav button .b:not(:empty){background:var(--side-2);border-radius:999px;padding:0 7px;line-height:18px}
+.nav button[aria-current="page"] .b:not(:empty){background:#0B1626}
+/* hero */
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:24px;align-items:center;padding:20px 24px;background:linear-gradient(135deg,var(--brand-soft),var(--surface) 55%)}
+.hring{position:relative;width:120px;height:120px}
+.hring svg{width:120px;height:120px;transform:rotate(-90deg)}
+.hring circle{fill:none;stroke-width:10}
+.hring .bgc{stroke:var(--line)} .hring .fgc{stroke:var(--brand);stroke-linecap:round;transition:stroke-dashoffset .4s ease-out}
+.hring>div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.hring b{font-size:28px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.hring span{font-size:12px;color:var(--muted)}
+.hmain{display:grid;gap:6px}
+.hmain h2{font-size:20px}
+.checks{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.checks button{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 7px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);font-size:12px;font-weight:500;color:var(--ink-2)}
+.checks button:hover{border-color:var(--brand)}
+.checks li.ok button{background:var(--ok-soft);border-color:transparent;color:var(--ok-ink)}
+.hclock{display:grid;gap:6px;justify-items:end;text-align:right;padding-left:24px;border-left:1px solid var(--line)}
+.hclock b{font-size:28px;font-weight:700;line-height:1.1}
+.hclock b.warn{color:var(--run-ink)} .hclock b.bad{color:var(--blk-ink)}
+/* kpis */
+.kpi{transition:transform var(--t),box-shadow var(--t)}
+.kpi .v small{margin-left:2px}
+/* monitor */
+.tbl tr.sec .bar{background:var(--line)}
+.tbl tr.task{transition:background var(--t)}
+.tbl tr.task:hover>td{background:var(--surface-2)}
+.tbl tr.task:has(.ttl[aria-expanded="true"])>td{background:var(--brand-soft)}
+.tbl tr.task:has(.ttl[aria-expanded="true"])>td:first-child{box-shadow:inset 3px 0 0 var(--brand)}
+.ttl:hover>span:last-child{color:var(--brand-text)}
+.tbl tr.exp>td{box-shadow:inset 3px 0 0 var(--brand)}
+.panel{max-width:920px}
+.secbtn:hover .st{color:var(--brand-text)}
+.filters{backdrop-filter:blur(6px);background:color-mix(in srgb,var(--bg) 92%,transparent)}
+/* kanban */
+.kcol{min-height:420px}
+.kc{transition:box-shadow var(--t),transform var(--t),border-color var(--t)}
+.kc:hover{box-shadow:var(--sh-2);border-color:var(--line-strong)}
+.kc[data-st="block"]{border-left:3px solid var(--blk)}
+.chip .cnt{font-size:11px;min-width:18px;height:18px;border-radius:999px;display:inline-grid;place-items:center;background:var(--surface-2);color:var(--ink-2);padding:0 5px}
+.chip[aria-pressed="true"] .cnt{background:rgba(255,255,255,.18);color:inherit}
+/* plan */
+.plan tr.cur td{background:var(--brand-soft)}
+.plan tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--brand)}
+.blkbtn{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;background:none;border:0;padding:0;text-align:left;font-weight:500;color:var(--ink)}
+.blkbtn:hover{color:var(--brand-text)}
+.code2{font-family:var(--fm);font-size:11px;font-weight:600;color:var(--brand-text);background:var(--brand-soft);border-radius:4px;padding:1px 6px}
+.plan tr.cur .code2{background:var(--surface)}
+/* fichas */
+.fld{padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);transition:border-color var(--t),background var(--t)}
+.fld:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.fld.filled{background:linear-gradient(var(--ok-soft),var(--ok-soft)) left/3px 100% no-repeat,var(--surface)}
+.fld label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start}
+.fld label i{display:block;font-size:12px;margin-top:1px}
+.fld .fn{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;background:var(--surface-2);color:var(--ink-2)}
+.fld.filled .fn{background:none;color:var(--ok)}
+.fld.filled .fn svg.si{width:22px;height:22px}
+.fld textarea{border-color:transparent;background:var(--surface-2);min-height:72px}
+.fld textarea:focus{box-shadow:none;border-color:transparent;background:var(--surface)}
+.ficha-h{position:sticky;top:56px;z-index:2;background:var(--surface);padding:12px 0;margin:-12px 0 0}
+/* simulacro */
+.dots{display:flex;gap:6px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line-strong)}
+.dots i.m{background:var(--ok)} .dots i.on{outline:2px solid var(--brand);outline-offset:2px}
+.simcard{border-top:4px solid var(--brand)}
+.guide{border-left:3px solid var(--ok);border-radius:0 8px 8px 0}
+/* toasts */
+.toast.out{opacity:0;transform:translateY(6px);transition:opacity .18s ease-out,transform .18s ease-out}
+/* datos */
+.danger-card .btn.danger{border-color:var(--blk)}
+@media (max-width:1023px){
+  .ngrp{font-size:0;padding:8px 0 0;border-top:1px solid var(--side-2);margin:6px 8px 0}
+  .ngrp:first-child{border-top:0;margin-top:0}
+  .nav button .b{display:none}
+  .hero{grid-template-columns:auto minmax(0,1fr)}
+  .hclock{grid-column:1/-1;justify-items:start;text-align:left;border-left:0;border-top:1px solid var(--line);padding:12px 0 0;grid-template-columns:auto auto auto;align-items:center;justify-content:start;gap:12px}
+}
+@media (max-width:639px){
+  .ttlwrap small{display:none}
+  .hero{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:20px 16px}
+  .hmain{justify-items:center}.checks{justify-content:center}
+  .hclock{justify-content:center;grid-template-columns:auto auto}
+  .hclock .label{grid-column:1/-1;text-align:center}
+  .ficha-h{top:59px}
+  .bottombar button[aria-current="page"] svg.i{color:#7CC0FF}
+  .kcol{min-height:240px}
+  .fld{padding:10px}
+}
+@media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
+@media print{.hero{display:none}}
 </style>
 </head>
 <body>
@@ -423,7 +543,7 @@ table.plan{width:100%;border-collapse:collapse;font-size:13px}
   </aside>
   <div class="colmain">
     <header class="topbar">
-      <h1 id="vtitle">Monitor</h1>
+      <div class="ttlwrap"><h1 id="vtitle">Monitor</h1><small id="vsub"></small></div>
       <span class="chip" id="chip24" role="timer" aria-live="off">24 h · sin iniciar</span>
       <div class="popwrap"><button class="chip" id="chipReady" type="button" data-action="ready" aria-expanded="false" aria-controls="readyPop">…</button><div class="pop" id="readyPop" hidden></div></div>
       <button class="btn icon ghost hide-m" type="button" data-action="theme" aria-label="Cambiar tema claro u oscuro" title="Tema claro / oscuro"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -1483,11 +1603,17 @@ const hm=iso=>new Date(iso).toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2
 function hms(ms){const neg=ms<0;ms=Math.abs(ms);const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);return(neg?"−":"")+h+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")}
 const words=s=>(String(s||"").trim().match(/\S+/g)||[]).length;
 const fichaFill=f=>f.lines.filter(l=>l&&l.trim()).length;
-const pill=st=>`<span class="pill ${st}"><span aria-hidden="true">${ST[st].i}</span>${ST[st].l}</span>`;
+const SI={idle:'<circle cx="8" cy="8" r="5.25" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+ run:'<circle cx="8" cy="8" r="5.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2.75a5.25 5.25 0 0 1 0 10.5z" fill="currentColor"/>',
+ done:'<circle cx="8" cy="8" r="6" fill="currentColor"/><path d="m5.3 8.2 1.8 1.8 3.6-3.8" fill="none" stroke="var(--surface)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
+ block:'<circle cx="8" cy="8" r="6" fill="currentColor"/><path d="M5.2 8h5.6" stroke="var(--surface)" stroke-width="1.8" stroke-linecap="round"/>',
+ na:'<path d="M4 8h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'};
+const sico=st=>`<svg class="si" viewBox="0 0 16 16" aria-hidden="true">${SI[st]}</svg>`;
+const pill=st=>`<span class="pill ${st}">${sico(st)}${ST[st].l}</span>`;
 const prioH=p=>`<span class="prio ${p}">${p}</span>`;
 const bar=(p,lbl)=>`<div class="bar ${p===100?"full":""}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}" aria-label="${esc(lbl||"Avance")}"><i style="width:${p}%"></i></div>`;
 function log(type,key,msg){const l=S.log[0],t=Date.now();if(l&&key&&l.key===key&&t-new Date(l.ts).getTime()<60000){l.ts=now();l.msg=msg}else S.log.unshift({ts:now(),msg,type,key});if(S.log.length>300)S.log.length=300}
-function toast(msg,kind="info"){const box=$("#toasts");const el=document.createElement("div");el.className="toast "+kind;const lbl={ok:"✓",info:"ℹ",warn:"⚠",error:"✕"}[kind];el.innerHTML=`<b aria-hidden="true">${lbl}</b><span>${esc(msg)}</span>`;box.appendChild(el);setTimeout(()=>el.remove(),3000)}
+function toast(msg,kind="info"){const box=$("#toasts");const el=document.createElement("div");el.className="toast "+kind;const lbl={ok:"✓",info:"ℹ",warn:"⚠",error:"✕"}[kind];el.innerHTML=`<b aria-hidden="true">${lbl}</b><span>${esc(msg)}</span>`;box.appendChild(el);setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.remove(),180)},3000)}
 function copyText(txt,btn,okMsg){const done=()=>{if(btn){const o=btn.dataset.lbl||btn.textContent;btn.dataset.lbl=o;btn.textContent="Copiado ✓";clearTimeout(btn._t);btn._t=setTimeout(()=>btn.textContent=o,1500)}if(okMsg)toast(okMsg,"ok")};
   (navigator.clipboard&&isSecureContext?navigator.clipboard.writeText(txt):Promise.reject()).then(done).catch(()=>{const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){toast("No se pudo copiar","error")}ta.remove()})}
 function speak(txt){if(!("speechSynthesis" in window)){toast("Tu navegador no soporta lectura en voz alta","warn");return}speechSynthesis.cancel();if(!txt.trim()){toast("No hay texto para leer","warn");return}const u=new SpeechSynthesisUtterance(txt);u.lang="en-US";u.rate=.95;speechSynthesis.speak(u)}
@@ -1524,7 +1650,8 @@ function readiness(){const f0=phStats(PH.find(p=>p.id==="F0")).p===100;const t51
 /* ================= Shell ================= */
 let view="monitor";
 function renderShell(){
-  $("#nav").innerHTML=VIEWS.map(([k,t,s])=>`<button type="button" data-action="go" data-v="${k}" data-tip="${t}" aria-label="${t}"><span aria-hidden="true">${ic(k)}</span><span class="t">${t}<span class="b" data-badge="${k}"></span></span><span class="s">${s}</span></button>`).join("");
+  const GR=[["Preparación",["monitor","dash","kanban","plan"]],["Examen",["fichas","repaso","sim","tp"]],["Sistema",["act","data"]]];
+  $("#nav").innerHTML=GR.map(([g,ks])=>`<span class="ngrp">${g}</span>`+VIEWS.filter(v=>ks.includes(v[0])).map(([k,t,s])=>`<button type="button" data-action="go" data-v="${k}" data-tip="${t}" aria-label="${t}"><span aria-hidden="true">${ic(k)}</span><span class="t">${t}<span class="b" data-badge="${k}"></span></span><span class="s">${s}</span></button>`).join("")).join("");
   $("#bottom").innerHTML=[["monitor","Monitor"],["dash","Dashboard"],["fichas","Fichas"],["sim","Simulacro"],["more","Más"]].map(([k,t])=>`<button type="button" data-action="${k==="more"?"more":"go"}" data-v="${k}" ${k==="more"?'aria-haspopup="dialog"':""}>${ic(k)}<span>${t}</span></button>`).join("")}
 function updateChrome(){const g=gStats();
   $$("#nav [data-v],#bottom [data-v]").forEach(b=>{if(b.dataset.v===view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
@@ -1536,7 +1663,7 @@ function updateChrome(){const g=gStats();
   $("#gprog i").style.width=g.p+"%";
   const r=readiness();const ch=$("#chipReady");ch.className="chip "+(r.ok?"ok":"");ch.innerHTML=r.ok?`${ic("check")} Listo para Start`:`Faltan ${r.items.length}`;ch.setAttribute("aria-label",r.ok?"Listo para Start":`Faltan ${r.items.length} requisitos para Start. Ver detalle`);
   const pop=$("#readyPop");if(!pop.hidden)pop.innerHTML=readyPopHTML(r);
-  $("#vtitle").textContent=VT[view]||"";document.title=`${VT[view]} · Monitor C_JSD`;tick()}
+  $("#vtitle").textContent=VT[view]||"";$("#vsub").textContent=(VIEWS.find(v=>v[0]===view)||[])[2]||"";document.title=`${VT[view]} · Monitor C_JSD`;tick()}
 function readyPopHTML(r){return r.ok?`<b>Todo listo.</b><span class="ink2">PRE completa, pestañas abiertas, fichas 6/6 y ${r.m} preguntas dominadas.</span>`:`<b>Para estar listo para Start</b><ul>${r.items.map(i=>`<li><button type="button" data-action="goto" data-to="${i.go}">${esc(i.t)}</button></li>`).join("")}</ul>`}
 function go(v,opts){if(v==="tp"){openTP();return}if(!VT[v])v="monitor";view=v;try{localStorage.setItem(KEY+"-view",v)}catch(e){}if(location.hash!=="#"+v)history.replaceState(null,"","#"+v);closePop();render();if(!opts||!opts.keepScroll)window.scrollTo(0,0);if(opts&&opts.focusMain)$("#main").focus({preventScroll:true})}
 function render(){const v=$("#main");v.innerHTML=`<div class="vw">${(VIEWFN[view]||monitor)()}</div>`;updateChrome();if(view==="kanban")bindDnD();if(view==="sim")simTick();renderPrint()}
@@ -1561,7 +1688,7 @@ function taskRowInner(t){const x=T(t.id),p=prog(t),open=openTask.has(t.id);
 function taskRow(t){const p=prog(t);return `<tr class="task ${p===100?"full":""}" data-task="${t.id}">${taskRowInner(t)}</tr>`+(openTask.has(t.id)?expRow(t):"")}
 function expRow(t){return `<tr class="exp" data-exp="${t.id}"><td colspan="5" id="x-${t.id.replace(".","_")}">${panelHTML(t)}</td></tr>`}
 function panelHTML(t){const x=T(t.id);let h=`<div class="panel">`;
-  h+=`<div class="row"><label class="label" for="st-${t.id}">Estado</label><select id="st-${t.id}" data-action="status" data-id="${t.id}">${STK.map(k=>`<option value="${k}" ${x.st===k?"selected":""}>${ST[k].i} ${ST[k].l}</option>`).join("")}</select>
+  h+=`<div class="row"><label class="label" for="st-${t.id}">Estado</label><select id="st-${t.id}" data-action="status" data-id="${t.id}">${STK.map(k=>`<option value="${k}" ${x.st===k?"selected":""}>${ST[k].l}</option>`).join("")}</select>
    ${t.choice?`<label class="label" for="ch-${t.id}">Elegido</label><select id="ch-${t.id}" data-action="choice" data-id="${t.id}"><option value="">—</option>${t.choice.opts.map(o=>`<option ${x.choice===o?"selected":""}>${esc(o)}</option>`).join("")}</select>`:""}
    <span class="meta"><span>Inicio: <span class="num">${fmt(x.started)}</span></span><span>Fin: <span class="num">${fmt(x.ended)}</span></span></span></div>`;
   if(t.d)h+=`<p class="ink2">${esc(t.d)}</p>`;
@@ -1595,7 +1722,15 @@ function dash(){const g=gStats();const build=ALL.filter(t=>t.ph.id==="F2"||t.ph.
   const nx=ALL.find(t=>t.prio==="Alta"&&!["done","na"].includes(T(t.id).st))||ALL.find(t=>!["done","na"].includes(T(t.id).st));
   const hot=ALL.filter(t=>["block","run"].includes(T(t.id).st)).sort((a,b)=>(T(a.id).st==="block"?0:1)-(T(b.id).st==="block"?0:1));
   const k=(icn,cls,v,l)=>`<div class="card kpi"><span class="ic ${cls}">${ic(icn)}</span><span class="v">${v}</span><span class="l">${l}</span></div>`;
-  return rulesHTML(false)+`<div class="kpis">
+  const r=readiness(),C=2*Math.PI*52,r24=S.start24?+new Date(S.start24)+864e5-Date.now():null;
+  const checks=[["Sección PRE completa",phStats(PH.find(p=>p.id==="F0")).p===100,"sec:F0"],["5.1 · Pestañas abiertas",prog(BYID["5.1"])===100,"task:5.1"],
+   ["Ficha Billing 6/6",fichaFill(S.fichas.find(f=>f.id==="billing")||{lines:[]})===6,"view:fichas"],["Ficha Extensión 6/6",fichaFill(S.fichas.find(f=>f.id==="ext")||{lines:[]})===6,"view:fichas"],
+   [`${D.ready.masteredMin}+ preguntas dominadas (${m}/${BANK.length})`,m>=D.ready.masteredMin,"view:sim"]];
+  const hero=`<section class="card hero" aria-labelledby="heroT"><div class="hring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bgc" cx="60" cy="60" r="52"/><circle class="fgc" cx="60" cy="60" r="52" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-g.p/100)}"/></svg><div><b>${g.p}%</b><span>avance</span></div></div>
+   <div class="hmain"><h2 id="heroT">${r.ok?"Listo para presionar Start":g.p===0?"Empieza por la sección PRE":"Vas avanzando"}</h2><p class="ink2">${g.c.done} de ${g.act} tareas hechas · ${g.d}/${g.s} pasos · ${m}/${BANK.length} preguntas dominadas</p>
+    <ul class="checks">${checks.map(([t,ok,to])=>`<li class="${ok?"ok":""}"><button type="button" data-action="goto" data-to="${to}">${ok?sico("done"):sico("idle")}<span>${esc(t)}</span></button></li>`).join("")}</ul></div>
+   <div class="hclock"><span class="label">Ventana de 24 h</span><b id="heroClk" class="num ${r24==null?"":r24<3*36e5?"bad":r24<6*36e5?"warn":""}">${r24==null?"Sin iniciar":r24<0?"Vencida":hms(r24).replace(/:\d\d$/,"")}</b><button class="btn sm" type="button" data-action="go" data-v="plan">Ver plan 24 h</button></div></section>`;
+  return hero+rulesHTML(false)+`<div class="kpis">
    ${k("dash","",g.p+"%","Avance global")}${k("check","ok",`${g.c.done}<small> / ${g.act}</small>`,"Tareas hechas")}
    ${k("bolt","",pct(bD,bS)+"%","Agentes construidos (P2 y P3)")}${k("fichas","",`${fd}<small> / 12</small>`,"Líneas de fichas")}
    ${k("star","ok",`${m}<small> / ${BANK.length}</small>`,"Preguntas dominadas")}${k("clock","run",g.c.run,"En curso")}
@@ -1603,20 +1738,20 @@ function dash(){const g=gStats();const build=ALL.filter(t=>t.ph.id==="F2"||t.ph.
    <div class="grid2"><section class="card" aria-labelledby="sbT"><div class="card-h"><h2 id="sbT">Avance por sección</h2><span class="label">Clic para filtrar el Monitor</span></div><div class="secbars">${PH.map(p=>{const s=phStats(p);return `<button type="button" data-action="filtersec" data-p="${p.id}" aria-label="${esc(p.t)}: ${s.p}%. Ver en Monitor"><span class="c">${esc(p.code)}</span><span>${esc(p.t)}</span><span class="p">${s.p}%</span><span></span>${bar(s.p,p.t)}</button>`}).join("")}</div></section>
    <div style="display:grid;gap:16px;align-content:start">
    <section class="card next" aria-labelledby="nxT"><h2 id="nxT">Próximo paso</h2>${nx?(()=>{const x=T(nx.id);const i=nx.sub.findIndex((_,j)=>!x.subs[j]);return `<b>${nx.id} · ${esc(nx.t)}</b><p class="ink2">${i>=0?esc(nx.sub[i]):"Marca la tarea como hecha"}</p><div class="row" style="margin-top:12px">${prioH(nx.prio)}<span class="sep"></span><button class="btn primary" type="button" data-action="goto" data-to="task:${nx.id}">Ir</button></div>`})():`<div class="empty">${ic("check")}<span>Todo hecho. Revisa el Simulacro antes de rendir.</span></div>`}</section>
-   <section class="card" aria-labelledby="hotT"><h2 id="hotT" style="margin-bottom:12px">Bloqueadas y en curso</h2>${hot.length?`<div class="plist">${hot.map(t=>{const st=T(t.id).st;return `<button type="button" data-action="goto" data-to="task:${t.id}"><span class="pill ${st}"><span aria-hidden="true">${ST[st].i}</span><span class="vh-sr">${ST[st].l}:</span> ${t.id} · ${esc(t.t)}</span></button>`}).join("")}</div>`:`<div class="empty">${ic("inbox")}<span>Nada bloqueado ni en curso.</span><button class="btn" type="button" data-action="go" data-v="kanban">Abrir tablero</button></div>`}</section>
+   <section class="card" aria-labelledby="hotT"><h2 id="hotT" style="margin-bottom:12px">Bloqueadas y en curso</h2>${hot.length?`<div class="plist">${hot.map(t=>{const st=T(t.id).st;return `<button type="button" data-action="goto" data-to="task:${t.id}"><span class="pill ${st}">${sico(st)}<span class="vh-sr">${ST[st].l}:</span> ${t.id} · ${esc(t.t)}</span></button>`}).join("")}</div>`:`<div class="empty">${ic("inbox")}<span>Nada bloqueado ni en curso.</span><button class="btn" type="button" data-action="go" data-v="kanban">Abrir tablero</button></div>`}</section>
    </div></div>`}
 
 /* ================= Kanban ================= */
 let kph="";
 function kcard(t){const x=T(t.id),p=prog(t);
-  return `<article class="kc" draggable="true" data-kid="${t.id}" aria-label="${t.id} ${esc(t.t)}"><div class="k1"><span class="mono">${t.id} · ${esc(t.ph.code)}</span>${prioH(t.prio)}</div>
+  return `<article class="kc" draggable="true" data-kid="${t.id}" data-st="${x.st}" aria-label="${t.id} ${esc(t.t)}"><div class="k1"><span class="mono">${t.id} · ${esc(t.ph.code)}</span>${prioH(t.prio)}</div>
    <button type="button" class="kt" data-action="goto" data-to="task:${t.id}">${esc(t.t)}</button>
    ${p==null?`<span class="na">N/A</span>`:`<div class="pgw">${bar(p,"Avance "+t.id)}<span>${p}%</span></div>`}
-   <label class="vh-sr" for="ks-${t.id}">Estado de ${t.id}</label><select id="ks-${t.id}" data-action="status" data-id="${t.id}">${STK.map(k=>`<option value="${k}" ${x.st===k?"selected":""}>${ST[k].i} ${ST[k].l}</option>`).join("")}</select></article>`}
-function kanban(){const ts=ALL.filter(t=>!kph||t.ph.id===kph);const col={idle:"var(--na)",run:"var(--run)",block:"var(--blk)",done:"var(--ok)",na:"var(--na)"};
+   <label class="vh-sr" for="ks-${t.id}">Estado de ${t.id}</label><select id="ks-${t.id}" data-action="status" data-id="${t.id}">${STK.map(k=>`<option value="${k}" ${x.st===k?"selected":""}>${ST[k].l}</option>`).join("")}</select></article>`}
+function kanban(){const ts=ALL.filter(t=>!kph||t.ph.id===kph);const col={idle:"var(--na)",run:"var(--run)",block:"var(--blk)",done:"var(--ok)",na:"var(--na)"},ink={idle:"var(--na-ink)",run:"var(--run-ink)",block:"var(--blk-ink)",done:"var(--ok-ink)",na:"var(--na-ink)"};
   return `<p class="ink2">Arrastra las tarjetas entre columnas o cambia el estado con el selector de cada tarjeta.</p>
-  <div class="chips scroll" role="group" aria-label="Filtrar por sección"><button class="chip" type="button" data-action="kph" data-p="" aria-pressed="${!kph}">Todas</button>${PH.map(p=>`<button class="chip" type="button" data-action="kph" data-p="${p.id}" aria-pressed="${kph===p.id}" title="${esc(p.t)}">${esc(p.code)}<span class="hide-m"> · ${esc(p.t)}</span></button>`).join("")}</div>
-  <div class="board">${STK.map(k=>{const cs=ts.filter(t=>T(t.id).st===k);return `<section class="kcol" data-col="${k}" style="--c:${col[k]}" aria-label="${ST[k].l}"><h2><span>${ST[k].i} ${ST[k].l}</span><span class="n">${cs.length}</span></h2>${cs.map(kcard).join("")||`<div class="empty" style="padding:16px 8px">${ic("inbox")}<span>Suelta aquí</span></div>`}</section>`}).join("")}</div>`}
+  <div class="chips scroll" role="group" aria-label="Filtrar por sección"><button class="chip" type="button" data-action="kph" data-p="" aria-pressed="${!kph}">Todas</button>${PH.map(p=>`<button class="chip" type="button" data-action="kph" data-p="${p.id}" aria-pressed="${kph===p.id}" title="${esc(p.t)}">${esc(p.code)}<span class="hide-m"> · ${esc(p.t)}</span><span class="cnt">${p.tasks.filter(t=>T(t.id).st!=="done"&&T(t.id).st!=="na").length}</span></button>`).join("")}</div>
+  <div class="board">${STK.map(k=>{const cs=ts.filter(t=>T(t.id).st===k);return `<section class="kcol" data-col="${k}" style="--c:${col[k]};--c-ink:${ink[k]}" aria-label="${ST[k].l}"><h2><span class="row" style="gap:6px;color:var(--c-ink)">${sico(k)}${ST[k].l}</span><span class="n">${cs.length}</span></h2>${cs.map(kcard).join("")||`<div class="empty" style="padding:16px 8px">${ic("inbox")}<span>Suelta aquí</span></div>`}</section>`}).join("")}</div>`}
 function bindDnD(){$$(".kc").forEach(c=>{c.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",c.dataset.kid);e.dataTransfer.effectAllowed="move";c.classList.add("dragging")});c.addEventListener("dragend",()=>c.classList.remove("dragging"))});
   $$(".kcol").forEach(col=>{col.addEventListener("dragover",e=>{e.preventDefault();col.classList.add("over")});col.addEventListener("dragleave",e=>{if(!col.contains(e.relatedTarget))col.classList.remove("over")});
    col.addEventListener("drop",e=>{e.preventDefault();col.classList.remove("over");const id=e.dataTransfer.getData("text/plain");if(id&&BYID[id]){setStatus(BYID[id],col.dataset.col,"tablero");saveNow();render()}})})}
@@ -1635,13 +1770,14 @@ function plan(){const perm=("Notification" in window)?Notification.permission:"u
    ${perm==="unsupported"?"":perm==="granted"?`<span class="pill done">✓ Avisos a 6 h, 3 h y 1 h activos</span>`:perm==="denied"?`<span class="pill block">Avisos bloqueados en el navegador</span>`:`<button class="btn" type="button" data-action="notif">Activar avisos (6 h, 3 h, 1 h)</button>`}</div></div></div></section>
   <section class="card" aria-labelledby="tEx"><div class="card-h"><h2 id="tEx">Examen (roleplay, 2 h)</h2><div class="row"><span class="tv" id="tvEx" style="font-size:28px" role="timer">2:00:00</span>${S.startEx?`<button class="btn" type="button" data-action="clk" data-k="stopEx">Detener</button>`:`<button class="btn" type="button" data-action="clk" data-k="startEx">Iniciar examen</button>`}</div></div><p class="ink2">Inícialo al presionar Start Certification Exam. Se pone ámbar a 15 min del final.</p></section>
   <section class="card" aria-labelledby="tBl"><h2 id="tBl" style="margin-bottom:8px">Bloques: sugerido vs real</h2><div style="overflow-x:auto"><table class="plan"><thead><tr><th scope="col">Bloque</th><th scope="col">Sugerido</th><th scope="col">Real</th><th scope="col">Desviación</th><th scope="col">Avance</th></tr></thead><tbody>
-   ${D.blocks.map(b=>{const r=blockReal(b),p=blockProg(b);const dv=r?r.min-b.min:null;return `<tr><td><button class="btn ghost sm" type="button" data-action="goto" data-to="sec:${b.ph}" style="padding:0;height:auto;text-align:left;white-space:normal">${esc(b.t)}</button></td><td class="n" data-l="Sugerido">${fmin(b.min)}</td><td class="n" data-l="Real">${r?fmin(r.min)+(r.done?"":" (en curso)"):"—"}</td><td class="n" data-l="Desviación">${dv==null?"—":`<span class="dev ${dv>0?"over":"under"}">${dv>0?"+":"−"}${Math.abs(dv)} min</span>`}</td><td data-l="Avance" style="min-width:120px"><div class="pgw">${bar(p,"Avance "+b.t)}<span>${p}%</span></div></td></tr>`}).join("")}
+   ${(()=>{let curSet=false;return D.blocks.map(b=>{const r=blockReal(b),p=blockProg(b);const dv=r?r.min-b.min:null;const cur=!curSet&&p<100&&(curSet=true);return `<tr class="${cur?"cur":""}"><td><button class="blkbtn" type="button" data-action="goto" data-to="sec:${b.ph}"><span class="code2">${esc(PH.find(x=>x.id===b.ph).code)}</span>${esc(b.t)}${cur?`<span class="pill brand">Ahora</span>`:""}</button></td><td class="n" data-l="Sugerido">${fmin(b.min)}</td><td class="n" data-l="Real">${r?fmin(r.min)+(r.done?"":" (en curso)"):"—"}</td><td class="n" data-l="Desviación">${dv==null?"—":`<span class="dev ${dv>0?"over":"under"}">${dv>0?"+":"−"}${Math.abs(dv)} min</span>`}</td><td data-l="Avance" style="min-width:120px"><div class="pgw">${bar(p,"Avance "+b.t)}<span>${p}%</span></div></td></tr>`}).join("")})()}
   </tbody></table></div><p class="label" style="margin-top:8px">“Real” se calcula con las horas de inicio y fin de las tareas de cada bloque.</p></section>
   <div class="tip"><b>ABAP</b>La ventana de 24 h es como un job con ventana fija en SM37: si no termina a tiempo, se cancela. Deja 2 h para el roleplay.</div>`}
 function tick(){const n=Date.now();const r24=S.start24?+new Date(S.start24)+864e5-n:null,rEx=S.startEx?+new Date(S.startEx)+72e5-n:null;
-  const c=$("#chip24");if(c){if(r24==null){c.className="chip";c.textContent="24 h · sin iniciar"}else{c.className="chip "+(r24<3*36e5?"bad":r24<6*36e5?"warn":"");c.textContent="24 h · "+hms(r24)}}
+  const c=$("#chip24");if(c){if(r24==null){c.className="chip";c.textContent="24 h · sin iniciar"}else{c.className="chip "+(r24<3*36e5?"bad":r24<6*36e5?"warn":"");c.textContent=r24<0?"24 h · vencida":"24 h · "+hms(r24)}}
   const tv=$("#tv24");if(tv){tv.textContent=r24==null?"24:00:00":hms(r24);tv.className="tv "+(r24==null?"":r24<3*36e5?"bad":r24<6*36e5?"warn":"");
     const used=r24==null?0:Math.min(1,Math.max(0,1-r24/864e5));const C=2*Math.PI*50;const fg=$("#bigFg");fg.setAttribute("stroke-dasharray",C);fg.setAttribute("stroke-dashoffset",C*(1-used));$("#bigPct").textContent=Math.round(used*100)+"%";$("#bigRing").className="bigring "+(r24==null?"":r24<3*36e5?"bad":r24<6*36e5?"warn":"");$("#bigRing").setAttribute("aria-label",`Tiempo consumido ${Math.round(used*100)}%`)}
+  const hc=$("#heroClk");if(hc&&r24!=null){hc.textContent=r24<0?"Vencida":hms(r24).replace(/:\d\d$/,"");hc.className="num "+(r24<3*36e5?"bad":r24<6*36e5?"warn":"")}
   const te=$("#tvEx");if(te){te.textContent=rEx==null?"2:00:00":hms(rEx);te.className="tv "+(rEx==null?"":rEx<0?"bad":rEx<15*6e4?"warn":"")}
   if(r24!=null&&"Notification" in window&&Notification.permission==="granted"){[6,3,1].forEach(h=>{if(r24<=h*36e5&&r24>(h*36e5-30*6e4)&&!S.notified[S.start24+"|"+h]){S.notified[S.start24+"|"+h]=true;saveNow();try{new Notification("Monitor C_JSD",{body:`Quedan ${h} h de tu ventana de 24 h.`})}catch(e){}}})}}
 
@@ -1650,7 +1786,7 @@ function wcCls(n){return n>=15&&n<=40?"in":n>40?"over":""}
 function fichas(){return `<p class="ink2">Modo FICHA: 6 líneas en inglés por agente (objetivo 15–40 palabras). Es tu guion para el avatar; se guarda mientras escribes y marca las tareas 2.10 y 3.10.</p>
   <div class="grid2">${S.fichas.map((f,fi)=>{const n=fichaFill(f);return `<section class="card ficha" aria-label="Ficha ${esc(f.name)}"><div class="ficha-h"><label class="vh-sr" for="fn-${fi}">Nombre del agente</label><input type="text" id="fn-${fi}" data-action="fname" data-fi="${fi}" value="${esc(f.name)}">
    <div class="row"><span class="label" data-fcount="${fi}">${n}/6 completas</span><span class="sep"></span><button class="btn sm" type="button" data-action="fcopy" data-fi="${fi}">Copiar ficha</button><button class="btn sm" type="button" data-action="fspeak" data-fi="${fi}" aria-label="Escuchar ficha completa">${ic("speaker")}</button>${f.task?"":`<button class="btn sm danger" type="button" data-action="fdel" data-fi="${fi}">Quitar</button>`}</div><div data-fbar="${fi}">${bar(pct(n,6),"Ficha "+f.name)}</div></div>
-   ${FL.map((l,i)=>{const w=words(f.lines[i]);return `<div class="fld"><label for="f-${fi}-${i}">${i+1}. ${esc(l[0])} <i>· ${esc(l[1])}</i></label><textarea id="f-${fi}-${i}" rows="3" data-action="fline" data-fi="${fi}" data-i="${i}" aria-describedby="wc-${fi}-${i}">${esc(f.lines[i])}</textarea>
+   ${FL.map((l,i)=>{const w=words(f.lines[i]);return `<div class="fld ${(f.lines[i]||"").trim()?"filled":""}" data-fld="${fi}-${i}"><label for="f-${fi}-${i}"><span class="fn">${(f.lines[i]||"").trim()?sico("done"):i+1}</span><span>${esc(l[0])}<i>${esc(l[1])}</i></span></label><textarea id="f-${fi}-${i}" rows="3" data-action="fline" data-fi="${fi}" data-i="${i}" aria-describedby="wc-${fi}-${i}">${esc(f.lines[i])}</textarea>
     <div class="foot"><span class="wc ${wcCls(w)}" id="wc-${fi}-${i}">${w} palabras · objetivo 15–40</span><span class="row" style="gap:4px"><span class="saved" id="sv-${fi}-${i}">Guardado ✓</span><button class="btn sm icon" type="button" data-action="lspeak" data-fi="${fi}" data-i="${i}" aria-label="Escuchar línea ${i+1}">${ic("speaker")}</button></span></div></div>`}).join("")}</section>`}).join("")}</div>
   <div><button class="btn" type="button" data-action="fadd">+ Agregar otro agente</button></div>`}
 function fichaText(f){return `FICHA · ${f.name}\n`+FL.map((l,i)=>`${i+1}. ${l[0]}: ${(f.lines[i]||"").trim()||"(pendiente)"}`).join("\n")}
@@ -1671,11 +1807,12 @@ function simView(){const L=simList();if(sim.i>=L.length)sim.i=0;const q=L[sim.i]
   return `<div class="row"><div class="chips" role="tablist" aria-label="Banco de preguntas">${tabs.map(([k,l])=>`<button class="chip tab" type="button" role="tab" aria-selected="${sim.tab===k}" aria-controls="simPanel" data-action="simtab" data-t="${k}">${l}</button>`).join("")}</div><span class="sep"></span><span class="label">Dominadas ${m}/${BANK.length}</span><div style="width:140px">${bar(pct(m,BANK.length),"Preguntas dominadas")}</div></div>
   <section class="card simcard" id="simPanel" role="tabpanel" aria-label="Pregunta ${sim.i+1} de ${L.length}">
    <div class="row"><span class="pill brand">Parte ${q.part} · ${sim.i+1}/${L.length}</span>${S.mastered[q.id]?`<span class="pill done">✓ Dominada</span>`:""}<span class="sep"></span><span class="label">Meta 45–60 s</span><span class="simtimer" id="simT" role="timer">0:00</span></div>
-   <p class="simq" lang="en">${esc(q.q)}</p>
+   <div class="dots" aria-hidden="true">${L.map((x,k)=>`<i class="${k===sim.i?"on":""} ${S.mastered[x.id]?"m":""}"></i>`).join("")}</div><p class="simq" lang="en">${esc(q.q)}</p>
    ${sim.rev?`<div class="guide"><span class="label">${q.a?"Respuesta modelo":"Respuesta guía (tu ficha)"}</span>${g.a?`<p lang="en">${esc(g.a)}</p>`:`<p class="miss">${esc(g.miss)}</p><div><button class="btn sm" type="button" data-action="go" data-v="fichas">Ir a Fichas</button></div>`}</div>`:""}
    <div class="row">${sim.rev?"":`<button class="btn primary" type="button" data-action="simrev">Revelar</button>`}<button class="btn" type="button" data-action="simspeak" aria-label="Escuchar la pregunta">${ic("speaker")} Escuchar</button>
     <button class="btn" type="button" data-action="simmaster" aria-pressed="${!!S.mastered[q.id]}">${S.mastered[q.id]?"Quitar dominada":"Dominada ✓"}</button><span class="sep"></span><button class="btn ${sim.rev?"primary":""}" type="button" data-action="simnext">Siguiente →</button></div>
   </section>
+  <p class="label">Teclas: <span class="kbd">r</span> revelar · <span class="kbd">l</span> escuchar · <span class="kbd">d</span> dominada · <span class="kbd">n</span> siguiente</p>
   <section class="card" aria-labelledby="qgT"><h2 id="qgT" style="margin-bottom:8px;font-size:14px">Preguntas de esta pestaña</h2><div class="qgrid">${L.map((x,k)=>`<button type="button" class="${S.mastered[x.id]?"m":""}" data-action="simgo" data-k="${k}" aria-current="${k===sim.i}" aria-label="Pregunta ${k+1}${S.mastered[x.id]?", dominada":""}">${k+1}</button>`).join("")}</div></section>`}
 function simTick(){const e=$("#simT");if(!e)return;const s=Math.floor((Date.now()-sim.t0)/1000);e.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");e.className="simtimer "+(s>=90?"bad":s>=60?"warn":"")}
 
@@ -1786,6 +1923,7 @@ document.addEventListener("input",e=>{const el=e.target,a=el.dataset.action;
   if(a==="search"){clearTimeout(qT);qT=setTimeout(()=>{F.q=el.value.trim().toLowerCase();renderTbody()},150);return}
   if(a==="note"){const id=el.dataset.id;T(id).notes=el.value;log("nota","nt:"+id,`${id} · nota editada`);saveSoon($(`#sv-nt-${CSS.escape(id)}`));return}
   if(a==="fline"){const fi=+el.dataset.fi,i=+el.dataset.i,f=S.fichas[fi];f.lines[i]=el.value;syncFichaTask(f);log("ficha","f:"+f.id+":"+i,`Ficha ${f.name} · línea ${i+1} editada`);
+    const fl=el.closest(".fld"),filled=!!el.value.trim();if(fl&&fl.classList.contains("filled")!==filled){fl.classList.toggle("filled",filled);$(".fn",fl).innerHTML=filled?sico("done"):String(i+1)}
     const w=words(el.value),wc=$(`#wc-${fi}-${i}`);wc.textContent=`${w} palabras · objetivo 15–40`;wc.className="wc "+wcCls(w);
     const n=fichaFill(f);$(`[data-fcount="${fi}"]`).textContent=`${n}/6 completas`;$(`[data-fbar="${fi}"]`).innerHTML=bar(pct(n,6),"Ficha "+f.name);
     saveSoon($(`#sv-${fi}-${i}`));clearTimeout(el._u);el._u=setTimeout(updateChrome,500);return}
@@ -1800,6 +1938,7 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){closePop();closeMore();return}
   if(e.ctrlKey||e.metaKey||e.altKey||typing(e.target))return;
   if(gMode){const m={m:"monitor",d:"dash",k:"kanban",p:"plan",f:"fichas",s:"sim",r:"repaso",a:"act"}[e.key.toLowerCase()];gMode=0;if(m){e.preventDefault();go(m,{focusMain:true})}return}
+  if(view==="sim"&&["r","n","d","l"].includes(e.key)){e.preventDefault();const m={r:"simrev",n:"simnext",d:"simmaster",l:"simspeak"}[e.key];$(`[data-action="${m}"]`)?.click();return}
   if(e.key==="/"){e.preventDefault();if(view!=="monitor")go("monitor");$("#q")?.focus();return}
   if(e.key==="g"){gMode=1;setTimeout(()=>gMode=0,1200);return}
   if(e.key==="t"){openTP();return}

@@ -12,6 +12,18 @@ Atajos: `/` buscar · `g m/d/k/p/f/s` cambiar de vista · `t` teleprompter · `?
 
 ## Changelog
 
+### 2.1.0 · 2026-12-02
+- Dashboard con panel principal: anillo de avance, checklist “Listo para Start” clicable y cuenta regresiva de 24 h (muestra “Vencida” al pasar el límite).
+- Íconos de estado dibujados en SVG (○ ◐ ✓ ⛔ —) en pills, columnas y listas; los selectores muestran texto limpio.
+- Navegación lateral agrupada (Preparación · Examen · Sistema) con contadores en badge; subtítulo de vista en la topbar.
+- Checkboxes y selects con estilo propio, foco y hover consistentes; scrollbars finas; topbar y filtros con fondo translúcido.
+- Monitor: fila expandida resaltada, hover en filas, barras de sección visibles al 0%.
+- Tablero: contadores por sección en los filtros, tarjetas bloqueadas marcadas, columnas más altas.
+- Plan 24 h: resalta el bloque actual (“Ahora”) y muestra el código de sección.
+- Fichas: cada línea como tarjeta con estado (número → ✓ al completarla), encabezado de ficha fijo al hacer scroll.
+- Simulacro: puntos de progreso por pregunta y atajos r / l / d / n.
+- Toasts con salida animada. Todo respeta prefers-reduced-motion y el contraste AA.
+
 ### 2.0.0 · 2026-12-02
 
 **Restricciones y arquitectura**

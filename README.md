@@ -1,4 +1,4 @@
-# Monitor C_JSD
+# Certificación C_JSD
 
 Monitor de preparación para la certificación SAP C_JSD (Joule Studio Developer).
 

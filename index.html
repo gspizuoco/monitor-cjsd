@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Monitor C_JSD</title>
-<meta name="description" content="Monitor de preparación para la certificación SAP C_JSD (Joule Studio Developer): tareas, tablero kanban, plan de 24 h, fichas de agentes, simulacro y teleprompter.">
+<title>Certificación C_JSD</title>
+<meta name="description" content="Certificación C_JSD: monitor de preparación para la certificación SAP C_JSD (Joule Studio Developer): tareas, tablero kanban, plan de 24 h, fichas de agentes, simulacro y teleprompter.">
 <meta name="theme-color" content="#F5F7FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230A6ED1'/%3E%3Ctext x='16' y='23' font-family='system-ui,Segoe UI,sans-serif' font-size='20' font-weight='700' fill='%23fff' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E">
@@ -67,8 +67,9 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
 .side{background:var(--side);color:var(--side-ink);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;overflow-y:auto;z-index:6}
 .brand{display:flex;gap:12px;align-items:center;padding:16px}
-.logo{width:36px;height:36px;border-radius:8px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-weight:700;font-size:9.5px;letter-spacing:0;flex:none}
-.brand b{display:block;font-size:16px;line-height:1.2;color:#F1F5F9}
+.logo{width:56px;height:28px;flex:none;display:block}
+.logo svg{width:100%;height:100%;display:block}
+.brand b{display:block;white-space:nowrap;font-size:15px;line-height:1.2;color:#F1F5F9}
 .brand small{font-size:12px;color:var(--side-muted)}
 .nav{display:flex;flex-direction:column;gap:2px;padding:4px 8px}
 .nav button{display:grid;grid-template-columns:18px minmax(0,1fr);gap:2px 12px;align-items:center;background:none;border:0;border-radius:6px;color:var(--side-ink);text-align:left;padding:8px 12px 8px 12px;position:relative;transition:background var(--t)}
@@ -339,7 +340,7 @@ table.plan{width:100%;border-collapse:collapse;font-size:13px}
 /* ===== Responsive ===== */
 @media (max-width:1023px){
   .app{grid-template-columns:64px minmax(0,1fr)}
-  .brand{padding:14px;justify-content:center} .brand>div:last-child{display:none}
+  .brand{padding:14px 6px;justify-content:center}.logo{width:50px;height:25px} .brand>div:last-child{display:none}
   .nav{padding:4px 6px}
   .nav button{grid-template-columns:18px;justify-content:center;padding:10px 0}
   .nav button .t,.nav button .s{display:none}
@@ -534,7 +535,7 @@ input[type=checkbox]:disabled{opacity:.5;cursor:not-allowed}
 <a class="skip" href="#main">Saltar al contenido</a>
 <div class="app">
   <aside class="side" aria-label="Navegación">
-    <div class="brand"><div class="logo" aria-hidden="true">C_JSD</div><div><b>Monitor C_JSD</b><small>Joule Studio Developer</small></div></div>
+    <div class="brand"><div class="logo" role="img" aria-label="SAP"><svg viewBox="0 0 92 45" aria-hidden="true"><defs><linearGradient id="sapG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00B8F1"/><stop offset=".22" stop-color="#06A5E5"/><stop offset=".79" stop-color="#1870C5"/><stop offset="1" stop-color="#1D61BC"/></linearGradient></defs><polygon points="0,0 92,0 46,45 0,45" fill="url(#sapG)"/><text x="30" y="31" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="23" font-weight="700" fill="#fff" letter-spacing="-.5">SAP</text></svg></div><div><b>Certificación C_JSD</b><small>Joule Studio Developer</small></div></div>
     <nav class="nav" id="nav" aria-label="Vistas"></nav>
     <div class="sidefoot">
       <div class="ring" id="ring" role="img" aria-label="Avance global"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="bgc" cx="32" cy="32" r="27"/><circle class="fgc" id="ringFg" cx="32" cy="32" r="27"/></svg><b id="ringPct" aria-hidden="true">0%</b></div>
@@ -1663,7 +1664,7 @@ function updateChrome(){const g=gStats();
   $("#gprog i").style.width=g.p+"%";
   const r=readiness();const ch=$("#chipReady");ch.className="chip "+(r.ok?"ok":"");ch.innerHTML=r.ok?`${ic("check")} Listo para Start`:`Faltan ${r.items.length}`;ch.setAttribute("aria-label",r.ok?"Listo para Start":`Faltan ${r.items.length} requisitos para Start. Ver detalle`);
   const pop=$("#readyPop");if(!pop.hidden)pop.innerHTML=readyPopHTML(r);
-  $("#vtitle").textContent=VT[view]||"";$("#vsub").textContent=(VIEWS.find(v=>v[0]===view)||[])[2]||"";document.title=`${VT[view]} · Monitor C_JSD`;tick()}
+  $("#vtitle").textContent=VT[view]||"";$("#vsub").textContent=(VIEWS.find(v=>v[0]===view)||[])[2]||"";document.title=`${VT[view]} · Certificación C_JSD`;tick()}
 function readyPopHTML(r){return r.ok?`<b>Todo listo.</b><span class="ink2">PRE completa, pestañas abiertas, fichas 6/6 y ${r.m} preguntas dominadas.</span>`:`<b>Para estar listo para Start</b><ul>${r.items.map(i=>`<li><button type="button" data-action="goto" data-to="${i.go}">${esc(i.t)}</button></li>`).join("")}</ul>`}
 function go(v,opts){if(v==="tp"){openTP();return}if(!VT[v])v="monitor";view=v;try{localStorage.setItem(KEY+"-view",v)}catch(e){}if(location.hash!=="#"+v)history.replaceState(null,"","#"+v);closePop();render();if(!opts||!opts.keepScroll)window.scrollTo(0,0);if(opts&&opts.focusMain)$("#main").focus({preventScroll:true})}
 function render(){const v=$("#main");v.innerHTML=`<div class="vw">${(VIEWFN[view]||monitor)()}</div>`;updateChrome();if(view==="kanban")bindDnD();if(view==="sim")simTick();renderPrint()}
@@ -1779,7 +1780,7 @@ function tick(){const n=Date.now();const r24=S.start24?+new Date(S.start24)+864e
     const used=r24==null?0:Math.min(1,Math.max(0,1-r24/864e5));const C=2*Math.PI*50;const fg=$("#bigFg");fg.setAttribute("stroke-dasharray",C);fg.setAttribute("stroke-dashoffset",C*(1-used));$("#bigPct").textContent=Math.round(used*100)+"%";$("#bigRing").className="bigring "+(r24==null?"":r24<3*36e5?"bad":r24<6*36e5?"warn":"");$("#bigRing").setAttribute("aria-label",`Tiempo consumido ${Math.round(used*100)}%`)}
   const hc=$("#heroClk");if(hc&&r24!=null){hc.textContent=r24<0?"Vencida":hms(r24).replace(/:\d\d$/,"");hc.className="num "+(r24<3*36e5?"bad":r24<6*36e5?"warn":"")}
   const te=$("#tvEx");if(te){te.textContent=rEx==null?"2:00:00":hms(rEx);te.className="tv "+(rEx==null?"":rEx<0?"bad":rEx<15*6e4?"warn":"")}
-  if(r24!=null&&"Notification" in window&&Notification.permission==="granted"){[6,3,1].forEach(h=>{if(r24<=h*36e5&&r24>(h*36e5-30*6e4)&&!S.notified[S.start24+"|"+h]){S.notified[S.start24+"|"+h]=true;saveNow();try{new Notification("Monitor C_JSD",{body:`Quedan ${h} h de tu ventana de 24 h.`})}catch(e){}}})}}
+  if(r24!=null&&"Notification" in window&&Notification.permission==="granted"){[6,3,1].forEach(h=>{if(r24<=h*36e5&&r24>(h*36e5-30*6e4)&&!S.notified[S.start24+"|"+h]){S.notified[S.start24+"|"+h]=true;saveNow();try{new Notification("Certificación C_JSD",{body:`Quedan ${h} h de tu ventana de 24 h.`})}catch(e){}}})}}
 
 /* ================= Fichas ================= */
 function wcCls(n){return n>=15&&n<=40?"in":n>40?"over":""}
